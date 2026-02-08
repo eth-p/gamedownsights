@@ -18,4 +18,14 @@ case "${SteamAppId:-}" in
 	ENABLE_GAMEMODE=false  # causes crash before Xbox Studios screen
 	;;
 
+# Nioh 3 / Nioh 3 Demo
+# Tested: 2026-02-08
+3681010|4198760)
+	EXTRA_ENV_VARS+=(
+		# Fixes stuttering, freezing, and slow shader compiling when using
+		# Nvidia GPUs. This also disables DLSS support.
+		PROTON_HIDE_NVIDIA_GPU=1
+	)
+	;;
+
 esac

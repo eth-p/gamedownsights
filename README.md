@@ -42,6 +42,7 @@ from your desktop environment configuration. The following desktop environments
 are currently supported:
 
  * KDE Plasma 6 (Resolution / Refresh Rate / VRR / HDR)
+ * Hyprland (Resolution / Refresh Rate / VRR)
 
 ## Installation
 

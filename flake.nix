@@ -1,33 +1,43 @@
 {
-  description =
-    "A gamescope wrapper that automatically sets the gamescope arguments and environment variables based on for your display settings.";
+  description = "A gamescope wrapper that automatically sets the gamescope arguments and environment variables based on for your display settings.";
 
-  inputs = { nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable"; };
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+  };
 
-  outputs = { self, nixpkgs }: {
+  outputs =
+    { nixpkgs, self, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
+      forEachSystem = nixpkgs.lib.genAttrs systems;
+    in
+    {
+      packages = forEachSystem (
+        system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in
+        {
+          default = self.packages.${system}.gamedownsights;
+          gamedownsights = pkgs.callPackage ./package.nix { };
+        }
+      );
 
-    packages.x86_64-linux =
-      let pkgs = import nixpkgs { system = "x86_64-linux"; };
-      in rec {
-        default = gamedownsights;
-        gamedownsights = pkgs.stdenv.mkDerivation {
-          name = "gamedownsights";
-          buildInputs = with pkgs; [
-            bash
-            gawk
-            yq 
-          ];
-
-          src = ./.;
-
-          unpackPhase = ''
-            mkdir -p $out/bin
-            cp $src/*.sh $out/
-            cp -R $src/bin/* $out/bin/
-            chmod +x $out/bin/*
-          '';
-        };
+      # Overlay to add this flake's packages to nixpkgs.
+      overlays = {
+        default = (
+          final: prev:
+          let
+            system = prev.stdenv.hostPlatform.system;
+          in
+          {
+            gamedownsights = self.outputs.packages.${system}.gamedownsights;
+          }
+        );
       };
 
-  };
+    };
 }
